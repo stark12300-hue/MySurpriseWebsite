@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sawaal Jawab Fun!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Funky Gradient Background */
+            background-color: #8EC5FC;
+            background-image: linear-gradient(62deg, #8EC5FC 0%, #E0C3FC 100%);
+            font-family: 'Open Sans', sans-serif;
+            overflow: hidden; 
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px 30px;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            max-width: 90%;
+            width: 450px;
+            border: 5px solid #FF6B6B; /* Bold border */
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+            to { box-shadow: 0 20px 40px rgba(255, 107, 107, 0.4); }
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #FF6B6B; /* Bright Red/Pink */
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px #ffe66d;
+        }
+
+        p {
+            color: #555;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .gif-container img {
+            width: 180px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 4px solid #48D1CC;
+        }
+
+        .btn-group {
+            position: relative;
+            height: 80px; /* More space for buttons */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 35px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 1px;
+            margin: 0 5px;
+        }
+
+        #yesBtn {
+            background-color: #48D1CC; /* Aqua Green */
+            color: white;
+            box-shadow: 0 6px 15px rgba(72, 209, 204, 0.5);
+            order: 1; /* Keep YES in center */
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.15) rotate(-3deg);
+            background-color: #20B2AA;
+        }
+
+        #noBtn {
+            background-color: #FF6B6B; /* Running away button color */
+            color: white;
+            box-shadow: 0 6px 15px rgba(255, 107, 107, 0.5);
+            position: absolute; /* Allows free movement */
+            transition: all 0.3s ease, left 0s, top 0s; /* 'left' and 'top' transition must be fast or 0s for running effect */
+            order: 2; /* Initially next to YES, then moves */
+            font-size: 1.1rem; /* Smaller font to look less important */
+            z-index: 1000;
+        }
+
+        /* Success screen styles */
+        #successMessage {
+            display: none;
+        }
+        
+        #successMessage h2 {
+            font-family: 'Fredoka One', cursive;
+            color: #48D1CC;
+            font-size: 2.5rem;
+            margin-top: 0;
+            text-shadow: 2px 2px #ffe66d;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="loveSong" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-happyrock.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <div class="container">
+        
+        <div id="questionScreen">
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3hveGJhZW93MXNrcmE1MXdjZWQ4em82Nnd0M2U0enJkZnk5YWM2aSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/kK08oJtN2K2s8/giphy.gif" alt="Funny Crying/Pleading GIF">
+            </div>
+            
+            <h1>Maan gaye na ki main sabse accha hoon?</h1>
+            <p>Jhoot bola toh 'No' button bhaag jayega, dekh lena! 😂</p>
+
+            <div class="btn-group">
+                <button id="yesBtn">Bilkul, 100%!</button>
+                <button id="noBtn">Nahi (himmat hai toh click karo!)</button>
+            </div>
+        </div>
+
+        <div id="successMessage">
+            <div class="gif-container">
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHk0eTNucDdnZjd0dWQ4bXRvd2ZqZHJmZTRldzI5ajk2eHR4OWR1YiZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/l4FGkH2l1b1iFjY0g/giphy.gif" alt="Celebration GIF">
+            </div>
+            <h2>HAHA! Maza aa gaya! 🎉</h2>
+            <p>Dekho, maine bola tha na, aapke paas aur koi option hi nahi tha! Ab party kahan ki jaye?</p>
+        </div>
+
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const questionScreen = document.getElementById('questionScreen');
+        const successMessage = document.getElementById('successMessage');
+        const audio = document.getElementById('loveSong');
+
+        // Logic to make the "No" button run away
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', moveButton); 
+
+        function moveButton() {
+            // Get window dimensions
+            const containerWidth = window.innerWidth;
+            const containerHeight = window.innerHeight;
+            
+            // Get button dimensions
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Generate random coordinates (with a small buffer of 30px)
+            const padding = 30;
+            const randomX = Math.random() * (containerWidth - btnWidth - 2 * padding) + padding;
+            const randomY = Math.random() * (containerHeight - btnHeight - 2 * padding) + padding;
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            
+            // Optional: Make the button rotate or scale slightly to look like it's panicking
+            const randomRotation = Math.random() * 20 - 10; // -10 to 10 degrees
+            noBtn.style.transform = `rotate(${randomRotation}deg) scale(0.9)`;
+
+            // A joke for the console
+            console.log("No button ran away! 😂");
+        }
+
+        // Logic for when they click "Yes"
+        yesBtn.addEventListener('click', () => {
+            // 1. Play the music
+            audio.play().catch(error => {
+                console.log("Audio play blocked by browser.");
+            });
+
+            // 2. Switch screens
+            questionScreen.style.display = 'none';
+            successMessage.style.display = 'block';
+
+            // 3. Trigger Confetti
+            fireConfetti();
+        });
+
+        // Confetti Animation Function
+        function fireConfetti() {
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+
+                if (timeLeft <= 0) {
+                    return clearInterval(interval);
+                }
+
+                var particleCount = 50 * (timeLeft / duration);
+                // Fun colors
+                const colors = ['#FF6B6B', '#FFE66D', '#48D1CC', '#E0C3FC'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                // Launch from two sides
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: Math.random(), y: Math.random() - 0.2 },
+                    colors: [color]
+                }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
